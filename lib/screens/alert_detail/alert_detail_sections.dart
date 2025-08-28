@@ -107,6 +107,11 @@ class AlertDetailSections extends StatelessWidget {
               label: loc.alertPriority,
               value: alert.priority ?? 'N/A',
             ),
+            if (alert.source == 'camf' && alert.raw?['camf_severity'] != null)
+              AlertDetailCard(
+                label: 'Severidad (CAMF)',
+                value: alert.raw!['camf_severity'].toString(),
+              ),
             AlertDetailCard(label: loc.source, value: alert.source ?? 'N/A'),
 
             const SizedBox(height: 40),

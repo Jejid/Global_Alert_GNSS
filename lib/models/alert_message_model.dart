@@ -240,28 +240,44 @@ class AlertMessage {
         : null;
 
     final title = 'CAMF: hazard ${hazardCode} • ${severity}';
+    final severityStr = f['A5_severity']?.toString() ?? 'unknown';
+    final title = 'Alerta de sistema satelital (CAMF)';
     final sb = StringBuffer();
-    sb.writeln(title);
+    sb.writeln(
+        'Alerta satelital de tipo "${f['A1_msgType'] ?? 'N/A'}" con severidad "$severityStr".');
     if (loc != null) {
       sb.writeln(
-        'Centro: ${loc.lat.toStringAsFixed(4)}, ${loc.lon.toStringAsFixed(4)}',
+        'El centro del área afectada es: ${loc.lat.toStringAsFixed(4)}, ${loc.lon.toStringAsFixed(4)}.',
       );
     }
     if (radiusMeters != null) {
-      sb.writeln('Semi-major rad (m): ${radiusMeters.toStringAsFixed(0)}');
+      sb.writeln(
+          'El radio mayor de la elipse es de ${radiusMeters.toStringAsFixed(0)} metros.');
     }
     if (secondaryMeters != null) {
-      sb.writeln('Semi-minor rad (m): ${secondaryMeters.toStringAsFixed(0)}');
+      sb.writeln(
+          'El radio menor de la elipse es de ${secondaryMeters.toStringAsFixed(0)} metros.');
     }
-    sb.writeln('Azimuth (deg): ${f['A16_deg']?.toStringAsFixed(1) ?? 'n/a'}');
+    final azimuth = f['A16_deg'] as num?;
+    if (azimuth != null) {
+      sb.writeln(
+          'El azimut de la elipse es de ${azimuth.toStringAsFixed(1)} grados.');
+    }
 
-    // locations (ellipse-based -> keep center + radiusMeters)
     final locations = <Location>[];
     if (loc != null && radiusMeters != null) {
       locations.add(
         Location(lat: loc.lat, lon: loc.lon, radiusMeters: radiusMeters),
       );
     }
+
+    final rawData = rawWrapper ??
+        {
+          'camf_bytes_hex': bytes
+              .map((b) => b.toRadixString(16).padLeft(2, '0'))
+              .join(),
+        };
+    rawData['camf_severity'] = severityStr;
 
     return AlertMessage(
       id: id,
@@ -273,13 +289,7 @@ class AlertMessage {
       locations: locations.isEmpty ? null : locations,
       language: 'es',
       source: 'camf',
-      raw:
-          rawWrapper ??
-          {
-            'camf_bytes_hex': bytes
-                .map((b) => b.toRadixString(16).padLeft(2, '0'))
-                .join(),
-          },
+      raw: rawData,
       rawBase64: base64Encode(bytes),
       rawBytes: bytes,
     );
@@ -320,12 +330,24 @@ class AlertMessage {
   }
 
   String? get priority {
-    // 1. Buscar prioridad explícita en el JSON crudo
+    if (source == 'camf') {
+      final severity = raw?['camf_severity']?.toString().toLowerCase();
+      switch (severity) {
+        case 'extreme':
+          return 'Crítica';
+        case 'severe':
+          return 'Alta';
+        case 'moderate':
+          return 'Media';
+        case 'unknown':
+          return 'Baja';
+        default:
+          return 'Desconocida';
+      }
+    }
     if (raw?['priority'] != null) {
       return raw!['priority'].toString();
     }
-
-    // 2. Inferir prioridad según tipo de alerta
     switch (type.toLowerCase()) {
       case 'rescue':
       case 'fire':
@@ -338,7 +360,7 @@ class AlertMessage {
       case 'missing':
         return 'Low';
       default:
-        return null; // si no se sabe
+        return null;
     }
   }
 }

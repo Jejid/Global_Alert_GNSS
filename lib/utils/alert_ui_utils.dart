@@ -66,6 +66,8 @@ class AlertUtils {
         return const Color(0xFF807D78);
       case 'hurricane':
         return Colors.teal.shade400;
+      case 'camf':
+        return Colors.green.shade300;
       default:
         return Colors.grey.shade400;
     }
@@ -114,6 +116,8 @@ class AlertUtils {
         return LucideIcons.shieldAlert;
       case 'hurricane':
         return LucideIcons.tornado;
+      case 'camf':
+        return LucideIcons.satellite;
       default:
         return LucideIcons.alertCircle;
     }
