@@ -241,10 +241,11 @@ class AlertMessage {
 
     final title = 'CAMF: hazard ${hazardCode} • ${severity}';
     final severityStr = f['A5_severity']?.toString() ?? 'unknown';
-    final title = 'Alerta de sistema satelital (CAMF)';
+    //final title = 'Alerta de sistema satelital (CAMF)';
     final sb = StringBuffer();
     sb.writeln(
-        'Alerta satelital de tipo "${f['A1_msgType'] ?? 'N/A'}" con severidad "$severityStr".');
+      'Alerta satelital de tipo "${f['A1_msgType'] ?? 'N/A'}" con severidad "$severityStr".',
+    );
     if (loc != null) {
       sb.writeln(
         'El centro del área afectada es: ${loc.lat.toStringAsFixed(4)}, ${loc.lon.toStringAsFixed(4)}.',
@@ -252,16 +253,19 @@ class AlertMessage {
     }
     if (radiusMeters != null) {
       sb.writeln(
-          'El radio mayor de la elipse es de ${radiusMeters.toStringAsFixed(0)} metros.');
+        'El radio mayor de la elipse es de ${radiusMeters.toStringAsFixed(0)} metros.',
+      );
     }
     if (secondaryMeters != null) {
       sb.writeln(
-          'El radio menor de la elipse es de ${secondaryMeters.toStringAsFixed(0)} metros.');
+        'El radio menor de la elipse es de ${secondaryMeters.toStringAsFixed(0)} metros.',
+      );
     }
     final azimuth = f['A16_deg'] as num?;
     if (azimuth != null) {
       sb.writeln(
-          'El azimut de la elipse es de ${azimuth.toStringAsFixed(1)} grados.');
+        'El azimut de la elipse es de ${azimuth.toStringAsFixed(1)} grados.',
+      );
     }
 
     final locations = <Location>[];
@@ -271,7 +275,8 @@ class AlertMessage {
       );
     }
 
-    final rawData = rawWrapper ??
+    final rawData =
+        rawWrapper ??
         {
           'camf_bytes_hex': bytes
               .map((b) => b.toRadixString(16).padLeft(2, '0'))
